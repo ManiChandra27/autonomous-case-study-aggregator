@@ -1,0 +1,212 @@
+{
+  "name": "Autonomous Case Study Aggregator",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "3c695e92-dc46-4902-ac2f-dfa22edc9714",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://news.google.com/rss/search?q=company+case+study",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "dadd998d-39ae-4dc8-b446-3261168ff040",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "url": "https://news.google.com/rss/search?q=company+case+study",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "3a72ead9-bc14-412d-948e-db23211e731e",
+      "name": "RSS Read"
+    },
+    {
+      "parameters": {
+        "url": "={{$json[\"link\"]}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        624,
+        0
+      ],
+      "id": "abfacf48-8762-4c9c-bdc4-7237aa3054d0",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "operation": "extractHtmlContent",
+        "extractionValues": {
+          "values": [
+            {
+              "key": "title",
+              "cssSelector": "title",
+              "returnArray": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        832,
+        0
+      ],
+      "id": "038f1243-0aef-4205-b032-c33cf25c239c",
+      "name": "HTML"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6ca5e041-0cac-47e5-8369-41bfbf4af499",
+              "name": "generated_article",
+              "value": "=Title: {{$node[\"RSS Read\"].json[\"title\"]}}\n\nBackground of the Company:\n{{$node[\"RSS Read\"].json[\"contentSnippet\"]}}\n\nDescription of the Case Study:\n{{$node[\"RSS Read\"].json[\"contentSnippet\"]}}\n\nStrategic Analysis:\nThis case study highlights how the company implemented strategic decisions that improved operational efficiency and competitive advantage.\n\nIndustry Impact:\nThe strategies used by the company demonstrate how innovation and strategic planning influence broader industry trends.\n\nConclusion:\nThe case study illustrates how businesses can leverage strategic initiatives and operational improvements to achieve sustainable growth.",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "33ae366a-1a6f-43e9-adb5-bbe2e21d0abe",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "=generated_article",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1232,
+        0
+      ],
+      "id": "146a8a9a-9c2c-48f6-b90f-b8dfc85197c8",
+      "name": "Convert to File"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "RSS Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "1062ca5b-4fc9-44ff-973a-04dbb2b0b50b",
+  "meta": {
+    "instanceId": "d1166eae5015c7c11e10b8770c692596edcddeace2effc896778460dd3e0cfaa"
+  },
+  "id": "I7ckQsnx41fIb8Qx",
+  "tags": []
+}
